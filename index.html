@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>听力精听</title>
+<style>
+:root {
+  --bg: #f0f2f5;
+  --card: #ffffff;
+  --primary: #2563eb;
+  --green: #16a34a;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --green-bg: #f0fdf4;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --border-light: #f1f5f9;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC","PingFang SC",sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.6;padding:1.25rem;min-height:100vh
+}
+.container{max-width:920px;margin:0 auto}
+
+header{
+  background:var(--card);border-radius:var(--radius);box-shadow:0 1px 3px rgba(0,0,0,.06);
+  padding:1.25rem 1.5rem;margin-bottom:.75rem
+}
+header h1{font-size:1.2rem;font-weight:700;color:var(--text)}
+header h1 span{color:var(--primary)}
+header .subtitle{font-size:.8rem;color:var(--text-muted);margin-top:2px}
+
+.id-row{margin-bottom:.75rem}
+.id-row input{width:100%;padding:.45rem .7rem;font-size:.82rem;border:1.5px solid var(--border);border-radius:6px;font-family:inherit}
+.id-row input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+
+.input-section{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
+@media(max-width:640px){.input-section{grid-template-columns:1fr}}
+
+.input-card{background:var(--card);border-radius:var(--radius);box-shadow:0 1px 3px rgba(0,0,0,.06);padding:1rem}
+.input-card label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.4rem;color:var(--text)}
+.input-card textarea{
+  width:100%;height:400px;padding:.6rem .7rem;font-size:.88rem;line-height:1.55;
+  border:1.5px solid var(--border);border-radius:6px;resize:vertical;font-family:inherit;
+  transition:border-color .15s
+}
+.input-card textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+
+.actions{display:flex;gap:.5rem;margin-bottom:.75rem;flex-wrap:wrap}
+.btn{
+  padding:.5rem 1.2rem;border:none;border-radius:6px;font-size:.82rem;font-weight:500;
+  cursor:pointer;transition:all .15s;font-family:inherit;white-space:nowrap
+}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:#1d4ed8}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-save{background:#16a34a;color:#fff}
+.btn-save:hover{background:#15803d}
+.btn-outline{background:var(--card);color:var(--text-muted);border:1px solid var(--border)}
+.btn-outline:hover{background:var(--bg);color:var(--text)}
+
+.result-section{display:none}
+.result-section.visible{display:block}
+
+.panel{
+  background:var(--card);border-radius:var(--radius);box-shadow:0 1px 3px rgba(0,0,0,.06);
+  padding:1rem;margin-bottom:.75rem
+}
+.panel-title{font-size:.82rem;font-weight:600;margin-bottom:.5rem;color:var(--text)}
+
+.compare-view{font-size:1rem;line-height:1.65;word-break:break-all;font-family:"Noto Sans SC",sans-serif}
+.compare-view .line-label{display:inline-block;width:3.5em;font-size:.7rem;color:var(--text-muted);font-weight:500;flex-shrink:0}
+.compare-line{display:flex;align-items:flex-start;padding:1px 0}
+.compare-line .chars{display:flex;flex-wrap:wrap}
+.char-box{display:inline;padding:0;border-radius:2px;line-height:1.65}
+.char-correct{color:var(--text);background:none}
+.char-wrong{background:var(--red-bg);color:var(--red);border-radius:2px;padding:0 1px}
+.char-missing{color:var(--red);opacity:.6;border-bottom:1px dotted var(--red);padding:0 1px}
+.char-extra{background:#fff7ed;color:#c2410c;text-decoration:line-through;padding:0 1px}
+.char-gap{display:inline-block;width:.3em}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:.5rem;margin-bottom:.6rem}
+.stat-item{text-align:center;padding:.5rem .3rem;background:var(--bg);border-radius:6px}
+.stat-value{font-size:1.15rem;font-weight:700}
+.stat-label{font-size:.65rem;color:var(--text-muted);margin-top:1px}
+.stat-good .stat-value{color:var(--green)}
+.stat-bad .stat-value{color:var(--red)}
+.stat-neutral .stat-value{color:var(--primary)}
+
+.diff-summary{font-size:.82rem;line-height:1.6}
+.diff-summary .tag{display:inline-block;padding:0 .4rem;border-radius:3px;font-size:.7rem;font-weight:500}
+.tag-green{background:var(--green-bg);color:var(--green)}
+.tag-red{background:var(--red-bg);color:var(--red)}
+.tag-orange{background:#fff7ed;color:#c2410c}
+
+.tips{font-size:.78rem;color:var(--text-muted);line-height:1.5;margin-top:.5rem;padding:.5rem .7rem;background:#f8fafc;border-radius:6px}
+.tips strong{color:var(--text)}
+
+/* History */
+.history-section{margin-top:.75rem}
+.history-header{
+  display:flex;justify-content:space-between;align-items:center;
+  cursor:pointer;user-select:none;gap:.5rem
+}
+.history-header .title{font-size:.82rem;font-weight:600;color:var(--text)}
+.history-header .count{font-size:.72rem;color:var(--text-muted)}
+.history-header .arrow{font-size:.55rem;color:var(--text-muted);transition:transform .2s}
+.history-header.collapsed .arrow{transform:rotate(-90deg)}
+.history-body{transition:max-height .25s;max-height:2000px;overflow:hidden}
+.history-body.collapsed{max-height:0}
+.history-item{
+  display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;
+  border-bottom:1px solid var(--border-light);cursor:pointer;transition:background .1s
+}
+.history-item:hover{background:var(--bg)}
+.history-item:last-child{border-bottom:none}
+.hi-id{font-weight:600;font-size:.78rem;color:var(--primary);min-width:120px;flex-shrink:0}
+.hi-date{font-size:.68rem;color:var(--text-muted);min-width:80px}
+.hi-preview{font-size:.75rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.hi-acc{font-size:.72rem;font-weight:600;min-width:45px;text-align:right}
+.hi-del{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:.7rem;padding:.15rem .3rem;border-radius:3px;flex-shrink:0}
+.hi-del:hover{background:var(--red-bg);color:var(--red)}
+.history-empty{font-size:.78rem;color:var(--text-muted);padding:.5rem .6rem;text-align:center}
+
+@media(max-width:640px){
+  body{padding:.6rem}
+  .input-card textarea{height:400px;font-size:.82rem}
+  .compare-view{font-size:.92rem}
+  .compare-view .line-label{width:2.8em;font-size:.65rem}
+  .history-item{flex-wrap:wrap;gap:.25rem}
+  .hi-id{min-width:100px}
+  .hi-date{min-width:65px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>🎧 听力精听</h1>
+  <div class="subtitle">输入听写 → 粘贴原文 → 自动比对 → 保存记录</div>
+</header>
+
+<div class="id-row">
+  <input id="recordId" placeholder="题目编号，如 2025-N2-1.1" style="font-size:.82rem;padding:.45rem .7rem;width:100%;border:1.5px solid var(--border);border-radius:6px">
+</div>
+
+<div class="input-section">
+  <div class="input-card">
+    <label for="userInput">✍️ 你的听写</label>
+    <textarea id="userInput" placeholder="在此输入你听到的内容…">男：
+女：
+男：
+女：
+男：
+女：
+男：
+女：
+男：
+女：
+男：
+女：
+男：</textarea>
+  </div>
+  <div class="input-card">
+    <label for="originalText">📄 原文（正确文本）</label>
+    <textarea id="originalText" placeholder="粘贴正确的原文…"></textarea>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="btn btn-primary" onclick="compare()">🔍 对比分析</button>
+  <button class="btn btn-save" onclick="saveRecord()" id="saveBtn">💾 保存记录</button>
+  <button class="btn btn-outline" onclick="swapText()">⇄ 交换</button>
+  <button class="btn btn-outline" onclick="clearAll()">✕ 清空</button>
+</div>
+
+<div class="result-section" id="resultSection">
+  <div class="panel">
+    <div class="panel-title">📊 分析统计</div>
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="diff-summary" id="diffSummary"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">📖 逐字对比</div>
+    <div id="compareResult"></div>
+  </div>
+  <div class="tips">
+    <strong>💡 精听提示</strong>　听不懂的先标记 _，回头再补。重点关注红色标记的部分。
+  </div>
+</div>
+
+<div class="panel history-section">
+  <div class="history-header" id="historyHeader" onclick="toggleHistory()">
+    <span class="title">📋 历史记录</span>
+    <span class="count" id="historyCount">0 条</span>
+    <span class="arrow">▼</span>
+  </div>
+  <div class="history-body" id="historyBody">
+    <div id="historyList"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ========== Diff Engine ==========
+function computeDiff(original, userInput) {
+  const a = original, b = userInput;
+  const n = a.length, m = b.length;
+  const dp = Array.from({length: n + 1}, () => Array(m + 1).fill(0));
+  for (let i = 1; i <= n; i++)
+    for (let j = 1; j <= m; j++)
+      dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1] + 1 : Math.max(dp[i-1][j], dp[i][j-1]);
+
+  let i = n, j = m;
+  const resultA = [], resultB = [];
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && a[i-1] === b[j-1]) {
+      resultA.unshift({char: a[i-1], status: 'correct'});
+      resultB.unshift({char: b[j-1], status: 'correct'});
+      i--; j--;
+    } else if (j > 0 && (i === 0 || dp[i][j-1] >= dp[i-1][j])) {
+      resultA.unshift({char: '', status: 'gap'});
+      resultB.unshift({char: b[j-1], status: 'extra'});
+      j--;
+    } else if (i > 0) {
+      resultA.unshift({char: a[i-1], status: 'missing'});
+      resultB.unshift({char: '', status: 'gap'});
+      i--;
+    }
+  }
+  for (let k = 0; k < resultA.length; k++) {
+    if (resultA[k].status === 'correct') continue;
+    if (resultA[k].char && resultB[k].char && resultA[k].char !== resultB[k].char) {
+      resultA[k].status = 'wrong';
+      resultB[k].status = 'wrong';
+    }
+  }
+  return {aligned: resultA, userAligned: resultB};
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function renderChar(c) {
+  if (c.status === 'correct') return `<span class="char-box char-correct">${escHtml(c.char)}</span>`;
+  if (c.status === 'wrong') return `<span class="char-box char-wrong">${escHtml(c.char)}</span>`;
+  if (c.status === 'missing') return `<span class="char-box char-missing">${escHtml(c.char)}</span>`;
+  if (c.status === 'extra') return `<span class="char-box char-extra">${escHtml(c.char)}</span>`;
+  return '<span class="char-gap"></span>';
+}
+
+// ========== Compare ==========
+let lastResult = null;
+
+function compare() {
+  const orig = document.getElementById('originalText').value;
+  const user = document.getElementById('userInput').value;
+  if (!orig && !user) { alert('请先输入听写内容和原文'); return; }
+
+  const result = computeDiff(orig, user);
+  lastResult = {original: orig, userInput: user, result: result};
+
+  // Render - preserve line breaks
+  const origLines = orig.split('\n');
+  const userLines = user.split('\n');
+  let html = '<div class="compare-view">';
+  for (let li = 0; li < origLines.length; li++) {
+    if (li > 0) html += '<hr style="border:none;border-top:1px dashed var(--border);margin:4px 0">';
+    // Compute diff per line
+    const lineResult = computeDiff(origLines[li] || '', (userLines[li] || ''));
+    html += '<div class="compare-line"><span class="line-label">原文</span><span class="chars">';
+    for (const c of lineResult.aligned) html += renderChar(c);
+    html += '</span></div><div class="compare-line"><span class="line-label">听写</span><span class="chars">';
+    for (const c of lineResult.userAligned) html += renderChar(c);
+    html += '</span></div>';
+  }
+  html += '</div>';
+  document.getElementById('compareResult').innerHTML = html;
+
+  // Stats
+  let correct = 0, wrong = 0, missing = 0, extra = 0;
+  let wrongChars = {}, missingChars = {};
+  for (const c of result.aligned) {
+    if (c.status === 'correct') correct++;
+    else if (c.status === 'wrong') { wrong++; wrongChars[c.char] = (wrongChars[c.char]||0)+1; }
+    else if (c.status === 'missing') { missing++; missingChars[c.char] = (missingChars[c.char]||0)+1; }
+  }
+  for (const c of result.userAligned) { if (c.status === 'extra') extra++; }
+
+  const total = orig.length;
+  const accuracy = total > 0 ? Math.round(correct / total * 100) : 0;
+  const accClass = accuracy >= 90 ? 'good' : accuracy >= 70 ? 'neutral' : 'bad';
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-item stat-${accClass}"><div class="stat-value">${accuracy}%</div><div class="stat-label">准确率</div></div>
+    <div class="stat-item stat-good"><div class="stat-value">${correct}</div><div class="stat-label">正确</div></div>
+    <div class="stat-item stat-bad"><div class="stat-value">${wrong}</div><div class="stat-label">错误</div></div>
+    <div class="stat-item stat-bad"><div class="stat-value">${missing}</div><div class="stat-label">遗漏</div></div>
+    <div class="stat-item stat-bad"><div class="stat-value">${extra}</div><div class="stat-label">多余</div></div>
+    <div class="stat-item stat-neutral"><div class="stat-value">${orig.length}</div><div class="stat-label">原文字数</div></div>
+  `;
+
+  let summary = '';
+  if (wrong > 0) {
+    const top = Object.entries(wrongChars).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    summary += '<span class="tag tag-red">常见错误</span> ' + top.map(([ch,cnt]) => '「'+escHtml(ch)+'」×'+cnt).join('、') + '<br>';
+  }
+  if (missing > 0) {
+    const top = Object.entries(missingChars).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    summary += '<span class="tag tag-orange">经常遗漏</span> ' + top.map(([ch,cnt]) => '「'+escHtml(ch)+'」×'+cnt).join('、') + '<br>';
+  }
+  if (accuracy >= 95) summary += '🎉 准确率很高，可以尝试更难的段落了！';
+  else if (accuracy >= 80) summary += '👍 整体不错，重点复习红色标记的部分。';
+  else summary += '💪 建议多听几遍原音频，注意助词和动词变形。';
+  document.getElementById('diffSummary').innerHTML = summary;
+
+  document.getElementById('resultSection').classList.add('visible');
+}
+
+// ========== Save / Load / Delete ==========
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem('dictation_history') || '[]'); } catch(e) { return []; }
+}
+
+function setHistory(data) {
+  try { localStorage.setItem('dictation_history', JSON.stringify(data)); } catch(e) {}
+}
+
+function saveRecord() {
+  const id = document.getElementById('recordId').value.trim();
+  const orig = document.getElementById('originalText').value;
+  const user = document.getElementById('userInput').value;
+  if (!id) { alert('请输入题目编号'); return; }
+  if (!orig && !user) { alert('请先输入内容'); return; }
+
+  // Ensure we have comparison results
+  if (!lastResult || lastResult.original !== orig || lastResult.userInput !== user) {
+    compare();
+    // Re-check after compare
+    if (!lastResult) return;
+  }
+
+  // Compute accuracy
+  const total = orig.length;
+  let correct = 0;
+  for (const c of lastResult.result.aligned) {
+    if (c.status === 'correct') correct++;
+  }
+  const accuracy = total > 0 ? Math.round(correct / total * 100) : 0;
+
+  const record = {
+    id: id,
+    original: orig,
+    userInput: user,
+    accuracy: accuracy,
+    date: new Date().toLocaleDateString('zh-CN'),
+    timestamp: Date.now()
+  };
+
+  const history = getHistory();
+  // Replace if same id exists, otherwise add
+  const idx = history.findIndex(r => r.id === id);
+  if (idx >= 0) {
+    history[idx] = record;
+  } else {
+    history.unshift(record);
+  }
+  setHistory(history);
+  renderHistory();
+  document.getElementById('saveBtn').textContent = '✅ 已保存';
+  setTimeout(() => document.getElementById('saveBtn').textContent = '💾 保存记录', 2000);
+}
+
+function loadRecord(record) {
+  document.getElementById('recordId').value = record.id;
+  document.getElementById('originalText').value = record.original;
+  document.getElementById('userInput').value = record.userInput;
+  compare();
+  document.getElementById('resultSection').classList.add('visible');
+}
+
+function deleteRecord(id) {
+  if (!confirm('删除 "' + id + '" 的记录？')) return;
+  const history = getHistory().filter(r => r.id !== id);
+  setHistory(history);
+  renderHistory();
+}
+
+function renderHistory() {
+  const history = getHistory();
+  document.getElementById('historyCount').textContent = history.length + ' 条';
+  const list = document.getElementById('historyList');
+  if (history.length === 0) {
+    list.innerHTML = '<div class="history-empty">暂无记录，做完对比后保存即可</div>';
+    return;
+  }
+  list.innerHTML = history.map(r => {
+    const preview = (r.original || r.userInput || '').substring(0, 30);
+    const accClass = r.accuracy >= 90 ? 'stat-good' : r.accuracy >= 70 ? 'stat-neutral' : 'stat-bad';
+    return `<div class="history-item" onclick="loadRecord(getHistory().find(x=>x.id==='${r.id}'))">
+      <span class="hi-id">${escHtml(r.id)}</span>
+      <span class="hi-date">${r.date || ''}</span>
+      <span class="hi-preview">${escHtml(preview)}${preview.length >= 30 ? '…' : ''}</span>
+      <span class="hi-acc ${accClass}">${r.accuracy}%</span>
+      <button class="hi-del" onclick="event.stopPropagation();deleteRecord('${r.id}')">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function toggleHistory() {
+  document.getElementById('historyHeader').classList.toggle('collapsed');
+  document.getElementById('historyBody').classList.toggle('collapsed');
+}
+
+function swapText() {
+  const o = document.getElementById('originalText');
+  const u = document.getElementById('userInput');
+  const t = o.value; o.value = u.value; u.value = t;
+}
+
+function clearAll() {
+  document.getElementById('recordId').value = '';
+  document.getElementById('originalText').value = '';
+  document.getElementById('userInput').value = '';
+  document.getElementById('resultSection').classList.remove('visible');
+  document.getElementById('compareResult').innerHTML = '';
+  document.getElementById('statsGrid').innerHTML = '';
+  document.getElementById('diffSummary').innerHTML = '';
+  lastResult = null;
+}
+
+// Init
+renderHistory();
+</script>
+</body>
+</html>
