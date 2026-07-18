@@ -19,6 +19,30 @@
   --border-light: #f1f5f9;
   --radius: 10px;
   --radius-sm: 6px;
+  --stat-bg: var(--bg);
+  --tips-bg: #f8fafc;
+  --hover-bg: var(--bg);
+  --review-bg: #fefce8;
+  --review-star: #eab308;
+}
+
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --primary: #60a5fa;
+  --green: #4ade80;
+  --red: #f87171;
+  --red-bg: #451a1a;
+  --green-bg: #052e16;
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --border-light: #1e293b;
+  --stat-bg: var(--card);
+  --tips-bg: #0f172a;
+  --hover-bg: #334155;
+  --review-bg: #422006;
+  --review-star: #facc15;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 body{
@@ -29,7 +53,8 @@ body{
 
 header{
   background:var(--card);border-radius:var(--radius);box-shadow:0 1px 3px rgba(0,0,0,.06);
-  padding:1.25rem 1.5rem;margin-bottom:.75rem
+  padding:1.25rem 1.5rem;margin-bottom:.75rem;
+  display:flex;justify-content:space-between;align-items:flex-start
 }
 header h1{font-size:1.2rem;font-weight:700;color:var(--text)}
 header h1 span{color:var(--primary)}
@@ -85,7 +110,7 @@ header .subtitle{font-size:.8rem;color:var(--text-muted);margin-top:2px}
 .char-gap{display:inline-block;width:.3em}
 
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:.5rem;margin-bottom:.6rem}
-.stat-item{text-align:center;padding:.5rem .3rem;background:var(--bg);border-radius:6px}
+.stat-item{text-align:center;padding:.5rem .3rem;background:var(--stat-bg);border-radius:6px}
 .stat-value{font-size:1.15rem;font-weight:700}
 .stat-label{font-size:.65rem;color:var(--text-muted);margin-top:1px}
 .stat-good .stat-value{color:var(--green)}
@@ -98,7 +123,7 @@ header .subtitle{font-size:.8rem;color:var(--text-muted);margin-top:2px}
 .tag-red{background:var(--red-bg);color:var(--red)}
 .tag-orange{background:#fff7ed;color:#c2410c}
 
-.tips{font-size:.78rem;color:var(--text-muted);line-height:1.5;margin-top:.5rem;padding:.5rem .7rem;background:#f8fafc;border-radius:6px}
+.tips{font-size:.78rem;color:var(--text-muted);line-height:1.5;margin-top:.5rem;padding:.5rem .7rem;background:var(--tips-bg);border-radius:6px}
 .tips strong{color:var(--text)}
 
 /* History */
@@ -117,7 +142,7 @@ header .subtitle{font-size:.8rem;color:var(--text-muted);margin-top:2px}
   display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;
   border-bottom:1px solid var(--border-light);cursor:pointer;transition:background .1s
 }
-.history-item:hover{background:var(--bg)}
+.history-item:hover{background:var(--hover-bg)}
 .history-item:last-child{border-bottom:none}
 .hi-id{font-weight:600;font-size:.78rem;color:var(--primary);min-width:120px;flex-shrink:0}
 .hi-date{font-size:.68rem;color:var(--text-muted);min-width:80px}
@@ -126,6 +151,23 @@ header .subtitle{font-size:.8rem;color:var(--text-muted);margin-top:2px}
 .hi-del{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:.7rem;padding:.15rem .3rem;border-radius:3px;flex-shrink:0}
 .hi-del:hover{background:var(--red-bg);color:var(--red)}
 .history-empty{font-size:.78rem;color:var(--text-muted);padding:.5rem .6rem;text-align:center}
+.history-item.reviewed{background:var(--review-bg)}
+.history-item.reviewed:hover{background:var(--review-bg)}
+.hi-review{
+  background:none;border:none;cursor:pointer;font-size:.75rem;
+  padding:.1rem;flex-shrink:0;line-height:1;color:var(--review-star)
+}
+.btn-theme{
+  background:none;border:1px solid var(--border);border-radius:6px;
+  cursor:pointer;font-size:.85rem;padding:.3rem .45rem;line-height:1;
+  color:var(--text-muted);flex-shrink:0;margin-top:2px
+}
+.btn-theme:hover{background:var(--bg)}
+.btn-filter-review{
+  background:none;border:none;cursor:pointer;font-size:.7rem;
+  padding:.1rem .2rem;color:var(--text-muted);opacity:.5;line-height:1
+}
+.btn-filter-review.active{opacity:1;color:var(--review-star)}
 
 @media(max-width:640px){
   body{padding:.6rem}
@@ -142,8 +184,11 @@ header .subtitle{font-size:.8rem;color:var(--text-muted);margin-top:2px}
 <div class="container">
 
 <header>
-  <h1>🎧 听力精听</h1>
-  <div class="subtitle">输入听写 → 粘贴原文 → 自动比对 → 保存记录</div>
+  <div>
+    <h1>🎧 听力精听</h1>
+    <div class="subtitle">输入听写 → 粘贴原文 → 自动比对 → 保存记录</div>
+  </div>
+  <button class="btn-theme" id="themeToggle" onclick="toggleDarkMode()" title="切换暗色模式">🌙</button>
 </header>
 
 <div class="id-row">
@@ -201,6 +246,7 @@ header .subtitle{font-size:.8rem;color:var(--text-muted);margin-top:2px}
   <div class="history-header" id="historyHeader" onclick="toggleHistory()">
     <span class="title">📋 历史记录</span>
     <span class="count" id="historyCount">0 条</span>
+    <button class="btn-filter-review" id="filterReviewBtn" onclick="event.stopPropagation();toggleReviewFilter()" title="只显示待复习">☆</button>
     <span class="arrow">▼</span>
   </div>
   <div class="history-body" id="historyBody">
@@ -373,6 +419,7 @@ function saveRecord() {
   // Replace if same id exists, otherwise add
   const idx = history.findIndex(r => r.id === id);
   if (idx >= 0) {
+    record.review = history[idx].review || false;
     history[idx] = record;
   } else {
     history.unshift(record);
@@ -400,22 +447,35 @@ function deleteRecord(id) {
 
 function renderHistory() {
   const history = getHistory();
-  document.getElementById('historyCount').textContent = history.length + ' 条';
+  // Sort by id descending
+  history.sort((a, b) => b.id.localeCompare(a.id, undefined, { numeric: true }));
+  
+  const showReviewOnly = document.getElementById('filterReviewBtn').classList.contains('active');
+  const filtered = showReviewOnly ? history.filter(r => r.review) : history;
+  
+  document.getElementById('historyCount').textContent = filtered.length + ' 条';
   const list = document.getElementById('historyList');
-  if (history.length === 0) {
+  if (filtered.length === 0) {
+    if (showReviewOnly) {
+      list.innerHTML = '<div class="history-empty">没有待复习的记录</div>';
+      return;
+    }
     list.innerHTML = '<div class="history-empty">暂无记录，做完对比后保存即可</div>';
     return;
   }
-  list.innerHTML = history.map(r => {
+  list.innerHTML = filtered.map(r => {
     const preview = (r.original || r.userInput || '').substring(0, 30);
     const accClass = r.accuracy >= 90 ? 'stat-good' : r.accuracy >= 70 ? 'stat-neutral' : 'stat-bad';
-    return `<div class="history-item" onclick="loadRecord(getHistory().find(x=>x.id==='${r.id}'))">
+    const revClass = r.review ? ' reviewed' : '';
+    const revStar = r.review ? '★' : '☆';
+    return `<div class="history-item${revClass}" onclick="loadRecord(getHistory().find(x=>x.id==='${r.id}'))">
+      <button class="hi-review" onclick="event.stopPropagation();toggleReview('${r.id}')">${revStar}</button>
       <span class="hi-id">${escHtml(r.id)}</span>
       <span class="hi-date">${r.date || ''}</span>
       <span class="hi-preview">${escHtml(preview)}${preview.length >= 30 ? '…' : ''}</span>
       <span class="hi-acc ${accClass}">${r.accuracy}%</span>
       <button class="hi-del" onclick="event.stopPropagation();deleteRecord('${r.id}')">✕</button>
-    </div>`;
+  </div>`;
   }).join('');
 }
 
@@ -440,6 +500,46 @@ function clearAll() {
   document.getElementById('diffSummary').innerHTML = '';
   lastResult = null;
 }
+
+// ========== Review ==========
+function toggleReview(id) {
+  const history = getHistory();
+  const record = history.find(r => r.id === id);
+  if (!record) return;
+  record.review = !record.review;
+  setHistory(history);
+  renderHistory();
+}
+
+function toggleReviewFilter() {
+  document.getElementById('filterReviewBtn').classList.toggle('active');
+  renderHistory();
+}
+
+// ========== Theme ==========
+function toggleDarkMode() {
+  const isDark = document.body.getAttribute('data-theme') === 'dark';
+  if (isDark) {
+    document.body.removeAttribute('data-theme');
+    localStorage.setItem('dictation_theme', 'light');
+    document.getElementById('themeToggle').textContent = '🌙';
+  } else {
+    document.body.setAttribute('data-theme', 'dark');
+    localStorage.setItem('dictation_theme', 'dark');
+    document.getElementById('themeToggle').textContent = '☀️';
+  }
+}
+
+// Init theme
+(function initTheme() {
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const stored = localStorage.getItem('dictation_theme');
+  const isDark = stored !== null ? stored === 'dark' : prefersDark;
+  if (isDark) {
+    document.body.setAttribute('data-theme', 'dark');
+    document.getElementById('themeToggle').textContent = '☀️';
+  }
+})();
 
 // Init
 function exportData(){
